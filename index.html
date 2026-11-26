@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#102a43">
+  <meta name="description" content="مدیریت و اشتراک‌گذاری امن اطلاعات کارت‌های بانکی">
+  <title>کارت‌بانک | مدیریت کارت‌های بانکی</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">ک</div>
+      <div><strong>کارت‌بانک</strong><small>مدیریت کارت‌های بانکی</small></div>
+    </div>
+    <div class="top-actions">
+      <button id="installBtn" class="icon-btn" hidden title="نصب برنامه">⬇ نصب</button>
+      <button id="settingsBtn" class="icon-btn" title="تنظیمات همگام‌سازی">⚙</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">کیف پول دیجیتال شخصی</p>
+        <h1>کارت‌هایت را یک‌جا مدیریت کن</h1>
+        <p class="hero-sub">اطلاعات بانکی را ذخیره، کپی و به‌سادگی ارسال کن.</p>
+      </div>
+      <div class="hero-symbol" aria-hidden="true">▰</div>
+    </section>
+
+    <section class="summary-grid">
+      <div class="summary-card"><span>تعداد کارت‌ها</span><strong id="totalCards">۰</strong></div>
+      <div class="summary-card"><span>بانک‌های ثبت‌شده</span><strong id="totalBanks">۰</strong></div>
+      <div class="summary-card"><span>وضعیت ذخیره</span><strong id="storageStatus">محلی</strong></div>
+    </section>
+
+    <section class="section-head">
+      <div><h2>کارت‌های من</h2><p>برای مشاهده جزئیات، کارت را انتخاب کنید.</p></div>
+      <button id="addBtn" class="primary-btn">＋ افزودن کارت</button>
+    </section>
+
+    <div class="toolbar">
+      <label class="searchbox">⌕ <input id="searchInput" type="search" placeholder="جستجوی بانک، نام یا عنوان کارت"></label>
+      <select id="bankFilter" aria-label="فیلتر بانک"><option value="">همه بانک‌ها</option></select>
+    </div>
+
+    <section id="cardsGrid" class="cards-grid" aria-live="polite"></section>
+    <div id="emptyState" class="empty-state">
+      <div class="empty-icon">▤</div><h3>هنوز کارتی ثبت نشده است</h3>
+      <p>اولین کارت بانکی خود را اضافه کنید.</p>
+      <button class="primary-btn" id="emptyAddBtn">＋ ثبت اولین کارت</button>
+    </div>
+
+    <section class="privacy-note">
+      <span>🔒</span>
+      <p>اطلاعات در این دستگاه ذخیره می‌شود. همگام‌سازی ابری فقط پس از تنظیم و ورود به حساب فعال خواهد شد. رمز دوم، CVV2 و تاریخ انقضا را در این برنامه ذخیره نکنید.</p>
+    </section>
+  </main>
+
+  <footer>کارت‌بانک <span>•</span> نسخه ۱.۰</footer>
+
+  <dialog id="cardDialog" class="dialog">
+    <form id="cardForm" method="dialog">
+      <div class="dialog-head"><div><h2 id="formTitle">افزودن کارت بانکی</h2><p>اطلاعات کارت را وارد کنید.</p></div><button type="button" class="close-btn" data-close="cardDialog">×</button></div>
+      <input type="hidden" id="cardId">
+      <label>بانک <select id="bankName" required></select></label>
+      <label>عنوان کارت <input id="cardTitle" maxlength="50" placeholder="مثلاً کارت حقوق" required></label>
+      <label>نام صاحب کارت <input id="holderName" maxlength="70" placeholder="نام و نام خانوادگی" required></label>
+      <label>شماره کارت <input id="cardNumber" inputmode="numeric" maxlength="19" placeholder="۱۶ رقم شماره کارت" required></label>
+      <label>شماره حساب <input id="accountNumber" inputmode="numeric" maxlength="40" placeholder="شماره حساب"></label>
+      <label>شماره شبا <input id="iban" maxlength="29" placeholder="IR به همراه ۲۴ رقم"></label>
+      <label class="checkline"><input type="checkbox" id="isDefault"> کارت پیش‌فرض باشد</label>
+      <div class="preview-wrap"><small>پیش‌نمایش کارت</small><div id="formPreview" class="bank-card"></div></div>
+      <div class="dialog-actions"><button type="button" class="secondary-btn" data-close="cardDialog">انصراف</button><button type="submit" class="primary-btn">ذخیره کارت</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="detailDialog" class="dialog">
+    <div class="dialog-head"><div><h2>اطلاعات کارت</h2><p>اطلاعات موردنیاز را کپی یا ارسال کنید.</p></div><button class="close-btn" data-close="detailDialog">×</button></div>
+    <div id="detailContent"></div>
+    <div class="dialog-actions wrap-actions">
+      <button id="copyAllBtn" class="primary-btn">کپی همه اطلاعات</button>
+      <button id="shareBtn" class="secondary-btn">اشتراک‌گذاری</button>
+      <button id="editBtn" class="secondary-btn">ویرایش</button>
+      <button id="deleteBtn" class="danger-btn">حذف</button>
+    </div>
+  </dialog>
+
+  <dialog id="settingsDialog" class="dialog">
+    <div class="dialog-head"><div><h2>همگام‌سازی آنلاین</h2><p>اتصال اختیاری به Supabase</p></div><button class="close-btn" data-close="settingsDialog">×</button></div>
+    <div class="notice">برای همگام‌سازی بین دستگاه‌ها، یک پروژه Supabase بسازید و URL و کلید عمومی (anon key) را در تنظیمات وارد کنید. جدول و سیاست‌های امنیتی از فایل <b>SUPABASE_SETUP.md</b> قابل راه‌اندازی هستند.</div>
+    <label>Project URL <input id="supabaseUrl" type="url" placeholder="https://xxxx.supabase.co"></label>
+    <label>Anon public key <textarea id="supabaseKey" rows="3" placeholder="کلید عمومی پروژه"></textarea></label>
+    <div class="settings-status" id="cloudStatus">همگام‌سازی ابری تنظیم نشده است.</div>
+    <div class="dialog-actions wrap-actions">
+      <button id="saveCloudBtn" class="primary-btn">ذخیره تنظیمات</button>
+      <button id="loginCloudBtn" class="secondary-btn">ورود / ارسال لینک ورود</button>
+      <button id="syncCloudBtn" class="secondary-btn">همگام‌سازی اکنون</button>
+      <button id="logoutCloudBtn" class="danger-btn">خروج از حساب</button>
+    </div>
+    <p class="fineprint">کلید anon به‌تنهایی مجوز دسترسی به اطلاعات کاربران را نمی‌دهد؛ امنیت داده‌ها با احراز هویت و Row Level Security در سمت پایگاه داده اعمال می‌شود.</p>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
