@@ -1,5 +1,5 @@
 const CACHE="cardbank-v1";
-const ASSETS=["./","./index.html","./style.css","./app.js","./config.js","./manifest.webmanifest","./assets/icon.svg","./assets/icon-192.png","./assets/icon-512.png"];
+const ASSETS=["./","./index.html","./style.css","./app.js","./config.js","./manifest.webmanifest","./assets/icon.svg"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));
 self.addEventListener("fetch",e=>{
